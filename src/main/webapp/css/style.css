@@ -1,0 +1,228 @@
+/* ===== OCEAN VIEW RESORT - CUSTOM STYLES ===== */
+:root {
+    --primary: #0d6efd;
+    --primary-dark: #0a58ca;
+    --sidebar-width: 230px;
+    --nav-height: 56px;
+    --ocean-gradient: linear-gradient(135deg, #0d6efd 0%, #0891b2 50%, #0e7490 100%);
+}
+
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; }
+
+/* ===== NAVBAR ===== */
+#mainNav {
+    background: rgba(13, 27, 62, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    z-index: 1050;
+}
+
+/* ===== HERO ===== */
+#heroSection {
+    height: 100vh;
+    background: url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600') center/cover no-repeat;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.4s ease;
+}
+#heroSection.collapsed {
+    height: 0;
+    overflow: hidden;
+}
+.hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,30,0.6) 0%, rgba(0,0,60,0.8) 100%);
+}
+.hero-content { position: relative; z-index: 2; padding: 0 20px; }
+.hero-content h1 { text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+
+/* ===== SIDEBAR ===== */
+#sidebar {
+    position: fixed;
+    left: 0;
+    top: var(--nav-height);
+    width: var(--sidebar-width);
+    height: calc(100vh - var(--nav-height));
+    background: linear-gradient(180deg, #0d1b3e 0%, #1a2f5a 100%);
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.2);
+    padding-bottom: 20px;
+}
+.sidebar-brand {
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 20px 18px 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    letter-spacing: 0.5px;
+}
+.sidebar-nav { padding: 10px 0; }
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 18px;
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+    font-size: 0.92rem;
+}
+.sidebar-link:hover {
+    color: white;
+    background: rgba(255,255,255,0.08);
+    border-left-color: rgba(255,255,255,0.3);
+}
+.sidebar-link.active {
+    color: white;
+    background: rgba(13,110,253,0.3);
+    border-left-color: var(--primary);
+}
+.sidebar-link i { width: 18px; text-align: center; }
+
+/* When sidebar is visible, offset main content */
+body.has-sidebar #mainContent {
+    margin-left: var(--sidebar-width);
+    padding-top: calc(var(--nav-height) + 20px);
+}
+body.has-sidebar #statsBar {
+    margin-left: var(--sidebar-width);
+}
+body:not(.has-sidebar) #mainContent {
+    padding-top: calc(var(--nav-height) + 20px);
+}
+
+/* ===== SECTIONS ===== */
+.section-title {
+    font-weight: 700;
+    color: #1a2f5a;
+    position: relative;
+    padding-bottom: 10px;
+}
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 50px; height: 3px;
+    background: var(--ocean-gradient);
+    border-radius: 2px;
+}
+.app-section { min-height: 60vh; }
+
+/* ===== ROOM CARDS ===== */
+.room-card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+.room-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+.room-card-img {
+    height: 180px;
+    object-fit: cover;
+    width: 100%;
+}
+.room-img-placeholder {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: white;
+}
+.room-badge {
+    position: absolute;
+    top: 12px; right: 12px;
+}
+.room-price { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+
+/* ===== STATS BAR ===== */
+#statsBar { transition: margin-left 0.3s ease; }
+.stat-box {
+    padding: 10px 5px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+}
+.stat-box:last-child { border-right: none; }
+
+/* ===== STATUS BADGES ===== */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.status-CONFIRMED { background: #d1fae5; color: #065f46; }
+.status-CHECKED_IN { background: #dbeafe; color: #1e40af; }
+.status-CHECKED_OUT { background: #f3f4f6; color: #374151; }
+.status-CANCELLED { background: #fee2e2; color: #991b1b; }
+.status-PENDING { background: #fef3c7; color: #92400e; }
+
+/* ===== ROOM SELECTION ===== */
+.room-select-card {
+    border: 2px solid #dee2e6;
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.room-select-card:hover { border-color: var(--primary); background: #f0f7ff; }
+.room-select-card.selected { border-color: var(--primary); background: #e8f4ff; }
+
+/* ===== CARDS ===== */
+.dashboard-card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    transition: transform 0.2s;
+}
+.dashboard-card:hover { transform: translateY(-3px); }
+
+/* ===== TABLE ===== */
+.table th { font-size: 0.83rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6c757d; }
+.table td { vertical-align: middle; font-size: 0.9rem; }
+
+/* ===== TOAST ===== */
+#toast { min-width: 280px; }
+
+/* ===== SEARCH RESULT ===== */
+.reservation-detail-card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.detail-header {
+    background: var(--ocean-gradient);
+    color: white;
+    padding: 20px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    #sidebar { display: none !important; }
+    body.has-sidebar #mainContent { margin-left: 0; }
+    body.has-sidebar #statsBar { margin-left: 0; }
+    .hero-content h1 { font-size: 2rem; }
+}
+
+/* ===== LOADING SPINNER ===== */
+.spinner-overlay {
+    position: fixed; inset: 0;
+    background: rgba(255,255,255,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+}
+
+/* ===== ANIMATIONS ===== */
+.fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }

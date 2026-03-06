@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Ocean View Resort</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #064f6b 0%, #0a6b8a 50%, #1a8fb0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 440px;
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 30px;
+      color: white;
+    }
+    .auth-header .logo { font-size: 3.5rem; margin-bottom: 10px; }
+    .auth-header h1 { font-size: 1.8rem; color: white; margin-bottom: 5px; }
+    .auth-header p { opacity: 0.8; font-size: 0.9rem; }
+    .auth-card {
+      background: white;
+      border-radius: 20px;
+      padding: 35px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .auth-card h2 { font-size: 1.4rem; margin-bottom: 8px; color: var(--dark); }
+    .auth-card .subtitle { color: var(--text-light); font-size: 0.9rem; margin-bottom: 25px; }
+    .form-group { margin-bottom: 20px; }
+    .input-wrapper {
+      position: relative;
+    }
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      opacity: 0.5;
+    }
+    .form-control.with-icon { padding-left: 38px; }
+    .toggle-password {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      opacity: 0.5;
+      border: none;
+      background: none;
+      font-size: 1rem;
+    }
+    .toggle-password:hover { opacity: 0.9; }
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      font-size: 1rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(10,107,138,0.4); }
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.88rem;
+      color: var(--text-light);
+    }
+    .auth-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .auth-footer a:hover { text-decoration: underline; }
+    .demo-accounts {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f7fa;
+      border-radius: 10px;
+      border: 1px solid #d0e8f0;
+    }
+    .demo-accounts p { font-size: 0.78rem; color: var(--text-light); margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .demo-item {
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-bottom: 4px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+    .demo-item:hover { background: #d0e8f0; }
+    .demo-item span { color: var(--primary); font-weight: 600; }
+    #messageAlert { display: none; }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-header">
+      <div class="logo">🌊</div>
+      <h1>Ocean View Resort</h1>
+      <p>Hotel Management System · Galle, Sri Lanka</p>
+    </div>
+    <div class="auth-card">
+      <h2>Welcome Back 👋</h2>
+      <p class="subtitle">Sign in to manage reservations</p>
+
+      <div id="messageAlert" class="alert"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👤</span>
+            <input type="text" id="username" class="form-control with-icon" placeholder="Enter your username" required autocomplete="username">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="password" class="form-control with-icon" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="toggle-password" onclick="togglePwd()">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login" id="loginBtn">
+          <span id="loginBtnText">🔑 Sign In</span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Don't have an account? <a href="register.html">Create Account</a></p>
+        <p style="margin-top:6px"><a href="index.html">← Back to Home</a></p>
+      </div>
+
+      <div class="demo-accounts">
+        <p>📋 Demo Accounts (click to fill):</p>
+        <div class="demo-item" onclick="fillDemo('admin','Admin@123')">🔴 Admin: <span>admin</span> / <span>Admin@123</span></div>
+        <div class="demo-item" onclick="fillDemo('staff1','Staff@123')">🟡 Staff: <span>staff1</span> / <span>Staff@123</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Check URL params for messages
+    const params = new URLSearchParams(window.location.search);
+    const alert = document.getElementById('messageAlert');
+
+    if (params.get('error') === 'session') {
+      showAlert('Your session has expired. Please login again.', 'warning');
+    } else if (params.get('message') === 'logged_out') {
+      showAlert('You have been logged out successfully.', 'success');
+    } else if (params.get('registered') === 'true') {
+      showAlert('Registration successful! Please login with your credentials.', 'success');
+    }
+
+    function showAlert(msg, type) {
+      alert.style.display = 'flex';
+      alert.className = `alert alert-${type}`;
+      alert.innerHTML = `<span>${type === 'success' ? '✅' : '⚠️'}</span><span>${msg}</span>`;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const btnText = document.getElementById('loginBtnText');
+      btn.disabled = true;
+      btnText.innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:2px"></div> Signing in...';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        const ctx = getContextPath();
+        const formData = new URLSearchParams({ username, password });
+        const res = await fetch(ctx + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formData
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showAlert('Login successful! Redirecting...', 'success');
+          // Redirect based on role
+          const role = data.role;
+          setTimeout(() => {
+            if (role === 'ADMIN') window.location.href = ctx + '/pages/dashboard.html';
+            else if (role === 'STAFF') window.location.href = ctx + '/pages/dashboard.html';
+            else window.location.href = ctx + '/pages/dashboard.html';
+          }, 800);
+        } else {
+          showAlert(data.message || 'Invalid credentials.', 'danger');
+          btn.disabled = false;
+          btnText.innerHTML = '🔑 Sign In';
+        }
+      } catch (err) {
+        showAlert('Connection error. Please try again.', 'danger');
+        btn.disabled = false;
+        btnText.innerHTML = '🔑 Sign In';
+      }
+    });
+
+    function togglePwd() {
+      const p = document.getElementById('password');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+
+    function fillDemo(user, pass) {
+      document.getElementById('username').value = user;
+      document.getElementById('password').value = pass;
+    }
+  </script>
+</body>
+</html>

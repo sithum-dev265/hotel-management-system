@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Ocean View Resort</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #064f6b 0%, #0a6b8a 50%, #1a8fb0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-container { width: 100%; max-width: 480px; }
+    .auth-header { text-align: center; margin-bottom: 25px; color: white; }
+    .auth-header .logo { font-size: 3rem; }
+    .auth-header h1 { font-size: 1.7rem; color: white; }
+    .auth-header p { opacity: 0.8; font-size: 0.85rem; }
+    .auth-card { background: white; border-radius: 20px; padding: 35px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .auth-card h2 { font-size: 1.3rem; margin-bottom: 5px; }
+    .auth-card .subtitle { color: var(--text-light); font-size: 0.88rem; margin-bottom: 22px; }
+    .btn-register { width: 100%; padding: 13px; font-size: 1rem; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; cursor: pointer; font-weight: 700; transition: all 0.3s; }
+    .btn-register:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(10,107,138,0.4); }
+    .auth-footer { text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--text-light); }
+    .auth-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .password-strength { height: 4px; border-radius: 2px; margin-top: 5px; transition: all 0.3s; }
+    .strength-text { font-size: 0.75rem; margin-top: 3px; }
+    #regAlert { display: none; }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-header">
+      <div class="logo">🌊</div>
+      <h1>Ocean View Resort</h1>
+      <p>Create your account</p>
+    </div>
+    <div class="auth-card">
+      <h2>Create Account 🏨</h2>
+      <p class="subtitle">Register to access the hotel management system</p>
+
+      <div id="regAlert" class="alert"></div>
+
+      <form id="registerForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="fullName" class="form-control" placeholder="John Silva" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username *</label>
+            <input type="text" id="username" class="form-control" placeholder="johnsilva" required>
+            <div class="form-error" id="usernameErr" style="display:none"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" id="email" class="form-control" placeholder="john@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" id="password" class="form-control" placeholder="Min 8 chars, uppercase, number, symbol" required oninput="checkStrength()">
+          <div id="strengthBar" class="password-strength" style="background:#eee"></div>
+          <div id="strengthText" class="strength-text" style="color:#999">Enter a password</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+          <input type="password" id="confirmPassword" class="form-control" placeholder="Repeat your password" required>
+        </div>
+        <button type="submit" class="btn-register" id="regBtn">📋 Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a href="login.html">Sign In</a></p>
+        <p style="margin-top:5px"><a href="index.html">← Back to Home</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    function checkStrength() {
+      const pwd = document.getElementById('password').value;
+      const bar = document.getElementById('strengthBar');
+      const text = document.getElementById('strengthText');
+      let score = 0;
+      if (pwd.length >= 8) score++;
+      if (/[A-Z]/.test(pwd)) score++;
+      if (/[0-9]/.test(pwd)) score++;
+      if (/[@$!%*?&]/.test(pwd)) score++;
+      const levels = [
+        { color: '#eee', label: 'Enter a password', textColor: '#999' },
+        { color: '#ef5350', label: 'Weak', textColor: '#c62828' },
+        { color: '#ff9800', label: 'Fair', textColor: '#e65100' },
+        { color: '#29b6f6', label: 'Good', textColor: '#0277bd' },
+        { color: '#66bb6a', label: 'Strong ✓', textColor: '#2e7d32' }
+      ];
+      const l = levels[score];
+      bar.style.background = l.color;
+      text.textContent = l.label;
+      text.style.color = l.textColor;
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('regBtn');
+      const alertEl = document.getElementById('regAlert');
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      // Client-side validation
+      if (password !== confirmPassword) {
+        alertEl.style.display = 'flex';
+        alertEl.className = 'alert alert-danger';
+        alertEl.innerHTML = '⚠️ Passwords do not match.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+
+      try {
+        const ctx = getContextPath();
+        const formData = new URLSearchParams({ fullName, username, email, password, confirmPassword });
+        const res = await fetch(ctx + '/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formData
+        });
+        const data = await res.json();
+        alertEl.style.display = 'flex';
+        if (data.success) {
+          alertEl.className = 'alert alert-success';
+          alertEl.innerHTML = '✅ ' + data.message;
+          setTimeout(() => window.location.href = 'login.html?registered=true', 1500);
+        } else {
+          alertEl.className = 'alert alert-danger';
+          alertEl.innerHTML = '⚠️ ' + data.message;
+          btn.disabled = false;
+          btn.textContent = '📋 Create Account';
+        }
+      } catch (err) {
+        alertEl.style.display = 'flex';
+        alertEl.className = 'alert alert-danger';
+        alertEl.innerHTML = '⚠️ Connection error. Please try again.';
+        btn.disabled = false;
+        btn.textContent = '📋 Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

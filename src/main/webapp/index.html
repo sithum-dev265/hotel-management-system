@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocean View Resort - Hotel Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+            <i class="fas fa-umbrella-beach fs-4"></i>
+            <span class="fw-bold">Ocean View Resort</span>
+        </a>
+        <div class="navbar-nav ms-auto flex-row gap-3 align-items-center" id="navButtons">
+            <a class="nav-link text-white" href="#rooms-section">Rooms</a>
+            <button class="btn btn-outline-light btn-sm" onclick="showModal('loginModal')">Login</button>
+            <button class="btn btn-primary btn-sm" onclick="showModal('registerModal')">Register</button>
+        </div>
+        <div class="navbar-nav ms-auto flex-row gap-3 align-items-center d-none" id="navUser">
+            <span class="text-white" id="navUserName"></span>
+            <span class="badge bg-warning text-dark" id="navUserRole"></span>
+            <div class="dropdown">
+                <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-user-circle me-1"></i>Account
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#" onclick="showSection('myReservations')"><i class="fas fa-calendar-check me-2"></i>My Reservations</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="showModal('changePasswordModal')"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div id="heroSection">
+    <div class="hero-overlay"></div>
+    <div class="hero-content text-center text-white">
+        <h1 class="display-3 fw-bold mb-3"><i class="fas fa-waves me-3"></i>Ocean View Resort</h1>
+        <p class="lead mb-4">Experience luxury at the heart of Galle's breathtaking coastline</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <button class="btn btn-primary btn-lg px-4" onclick="showSection('newReservation')">
+                <i class="fas fa-plus me-2"></i>Book Now
+            </button>
+            <button class="btn btn-outline-light btn-lg px-4" onclick="scrollToRooms()">
+                <i class="fas fa-bed me-2"></i>View Rooms
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- QUICK STATS (visible after login) -->
+<div class="container-fluid py-3 bg-primary text-white d-none" id="statsBar">
+    <div class="row text-center g-2">
+        <div class="col-6 col-md-3">
+            <div class="stat-box"><i class="fas fa-calendar-check fs-4 mb-1"></i><br><span id="statTotal" class="fw-bold fs-5">-</span><br><small>Total Reservations</small></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-box"><i class="fas fa-door-open fs-4 mb-1"></i><br><span id="statRooms" class="fw-bold fs-5">-</span><br><small>Available Rooms</small></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-box"><i class="fas fa-money-bill-wave fs-4 mb-1"></i><br><span id="statRevenue" class="fw-bold fs-5">-</span><br><small>Total Revenue (LKR)</small></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-box"><i class="fas fa-users fs-4 mb-1"></i><br><span id="statUsers" class="fw-bold fs-5">-</span><br><small>Registered Users</small></div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT AREA -->
+<div class="container-fluid px-4 py-4" id="mainContent">
+
+    <!-- Rooms Section (public) -->
+    <section id="rooms-section" class="mb-5">
+        <h2 class="section-title text-center mb-4"><i class="fas fa-bed me-2 text-primary"></i>Our Rooms</h2>
+        <div class="row g-4" id="roomsGrid"></div>
+    </section>
+
+    <!-- App sections (shown after login) -->
+    <div id="appSections" class="d-none">
+
+        <!-- Dashboard -->
+        <section id="section-dashboard" class="app-section">
+            <h2 class="section-title mb-4"><i class="fas fa-tachometer-alt me-2 text-primary"></i>Dashboard</h2>
+            <div class="row g-4" id="dashboardCards"></div>
+        </section>
+
+        <!-- New Reservation -->
+        <section id="section-newReservation" class="app-section d-none">
+            <h2 class="section-title mb-4"><i class="fas fa-plus-circle me-2 text-primary"></i>New Reservation</h2>
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form id="reservationForm">
+                        <div class="row g-3">
+                            <div class="col-12"><h5 class="text-primary border-bottom pb-2"><i class="fas fa-user me-2"></i>Guest Information</h5></div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Guest Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="r_guestName" placeholder="Enter full name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">NIC Number</label>
+                                <input type="text" class="form-control" id="r_nic" placeholder="e.g., 123456789V">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Contact Number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="r_contact" placeholder="10 digit number" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control" id="r_email" placeholder="guest@email.com">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Address</label>
+                                <input type="text" class="form-control" id="r_address" placeholder="Full address">
+                            </div>
+                            <div class="col-12 mt-3"><h5 class="text-primary border-bottom pb-2"><i class="fas fa-bed me-2"></i>Booking Details</h5></div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Check-In Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="r_checkIn" required onchange="updateAvailableRooms()">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Check-Out Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="r_checkOut" required onchange="updateAvailableRooms()">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Number of Nights</label>
+                                <input type="text" class="form-control bg-light" id="r_nights" readonly placeholder="Auto calculated">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Available Rooms <span class="text-danger">*</span></label>
+                                <div id="roomSelectionArea">
+                                    <div class="text-muted p-3 bg-light rounded text-center">
+                                        <i class="fas fa-calendar me-2"></i>Select check-in and check-out dates to see available rooms
+                                    </div>
+                                </div>
+                                <input type="hidden" id="r_roomId">
+                            </div>
+                            <div class="col-12" id="billPreviewArea" style="display:none">
+                                <div class="alert alert-info">
+                                    <h6 class="fw-bold mb-2"><i class="fas fa-calculator me-2"></i>Bill Preview</h6>
+                                    <div id="billPreviewContent"></div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Special Requests</label>
+                                <textarea class="form-control" id="r_specialRequests" rows="2" placeholder="Any special requirements..."></textarea>
+                            </div>
+                            <div class="col-12 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-check me-2"></i>Confirm Reservation</button>
+                                <button type="reset" class="btn btn-outline-secondary" onclick="resetReservationForm()"><i class="fas fa-undo me-2"></i>Reset</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- My Reservations -->
+        <section id="section-myReservations" class="app-section d-none">
+            <h2 class="section-title mb-4"><i class="fas fa-calendar-check me-2 text-primary"></i>My Reservations</h2>
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Your Bookings</span>
+                    <button class="btn btn-sm btn-primary" onclick="showSection('newReservation')"><i class="fas fa-plus me-1"></i>New</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr><th>Res. No</th><th>Guest</th><th>Room</th><th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Total (LKR)</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="myReservationsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Reservations (Staff/Admin) -->
+        <section id="section-allReservations" class="app-section d-none">
+            <h2 class="section-title mb-4"><i class="fas fa-list me-2 text-primary"></i>All Reservations</h2>
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <select class="form-select form-select-sm" id="statusFilter" onchange="filterReservations()" style="width:150px">
+                            <option value="">All Status</option>
+                            <option value="CONFIRMED">Confirmed</option>
+                            <option value="CHECKED_IN">Checked In</option>
+                            <option value="CHECKED_OUT">Checked Out</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                        <input type="text" class="form-control form-control-sm" id="searchRes" placeholder="Search reservation..." style="width:200px" oninput="filterReservationsTable()">
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="showSection('newReservation')"><i class="fas fa-plus me-1"></i>New Reservation</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr><th>Res. No</th><th>Guest</th><th>Room</th><th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Total (LKR)</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="allReservationsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Reservation -->
+        <section id="section-searchReservation" class="app-section d-none">
+            <h2 class="section-title mb-4"><i class="fas fa-search me-2 text-primary"></i>Search Reservation</h2>
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Reservation Number</label>
+                            <input type="text" class="form-control" id="searchResNo" placeholder="e.g., OVR-00001" style="text-transform:uppercase">
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary w-100" onclick="searchReservation()"><i class="fas fa-search me-2"></i>Search</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="searchResult"></div>
+        </section>
+
+        <!-- Room Management (Admin) -->
+        <section id="section-rooms" class="app-section d-none">
+            <h2 class="section-title mb-4"><i class="fas fa-door-open me-2 text-primary"></i>Room Management</h2>
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">All Rooms</span>
+                    <button class="btn btn-sm btn-primary" onclick="showModal('addRoomModal')"><i class="fas fa-plus me-1"></i>Add Room</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr><th>Room No</th><th>Type</th><th>Price/Night</th><th>Capacity</th><th>Amenities</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="allRoomsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Management (Admin) -->
+        <section id="section-userManagement" class="app-section d-none">
+            <h2 class="section-title mb-4"><i class="fas fa-users-cog me-2 text-primary"></i>User Management</h2>
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">All Users</span>
+                    <button class="btn btn-sm btn-primary" onclick="showModal('addUserModal')"><i class="fas fa-user-plus me-1"></i>Add User</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr><th>ID</th><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Active</th><th>Created</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="allUsersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Help Section -->
+        <section id="section-help" class="app-section d-none">
+            <h2 class="section-title mb-4"><i class="fas fa-question-circle me-2 text-primary"></i>Help & User Guide</h2>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="text-primary"><i class="fas fa-user-plus me-2"></i>Getting Started</h5>
+                            <ol class="mt-3">
+                                <li class="mb-2">Register as a <strong>Guest</strong> or login with staff credentials</li>
+                                <li class="mb-2">Navigate using the sidebar menu</li>
+                                <li class="mb-2">Click <strong>New Reservation</strong> to book a room</li>
+                                <li class="mb-2">Fill in guest info, select dates and room</li>
+                                <li class="mb-2">Confirm and receive your reservation number</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="text-primary"><i class="fas fa-calendar-alt me-2"></i>Managing Reservations</h5>
+                            <ul class="mt-3">
+                                <li class="mb-2">Use <strong>Search Reservation</strong> to find a booking by number</li>
+                                <li class="mb-2">Staff can <strong>Check In</strong> guests on arrival</li>
+                                <li class="mb-2">Staff can <strong>Check Out</strong> guests on departure</li>
+                                <li class="mb-2"><strong>Print Bill</strong> generates a PDF invoice</li>
+                                <li class="mb-2">Cancel reservations from My Reservations</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="text-primary"><i class="fas fa-bed me-2"></i>Room Types & Rates</h5>
+                            <table class="table table-sm mt-3">
+                                <thead><tr><th>Type</th><th>Rate/Night</th><th>Capacity</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Standard</td><td>LKR 8,500</td><td>2</td></tr>
+                                    <tr><td>Deluxe</td><td>LKR 15,000</td><td>2</td></tr>
+                                    <tr><td>Ocean View</td><td>LKR 20,000</td><td>2</td></tr>
+                                    <tr><td>Suite</td><td>LKR 25,000</td><td>4</td></tr>
+                                    <tr><td>Family</td><td>LKR 18,000</td><td>5</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="text-primary"><i class="fas fa-percent me-2"></i>Discount Policy</h5>
+                            <div class="alert alert-success mt-3">
+                                <strong>Weekly Stay (7+ nights):</strong> 5% discount<br>
+                                <strong>Fortnight (14+ nights):</strong> 10% discount<br>
+                                <strong>Monthly (30+ nights):</strong> 15% discount
+                            </div>
+                            <p class="text-muted small"><i class="fas fa-info-circle me-1"></i>All rates subject to 10% VAT. Discounts applied automatically.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- /appSections -->
+</div><!-- /mainContent -->
+
+<!-- SIDEBAR (shown after login) -->
+<div id="sidebar" class="d-none">
+    <div class="sidebar-brand"><i class="fas fa-umbrella-beach me-2"></i>OVR</div>
+    <nav class="sidebar-nav">
+        <a href="#" class="sidebar-link active" onclick="showSection('dashboard')" id="nav-dashboard">
+            <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+        </a>
+        <a href="#" class="sidebar-link" onclick="showSection('newReservation')" id="nav-newReservation">
+            <i class="fas fa-plus-circle"></i><span>New Reservation</span>
+        </a>
+        <a href="#" class="sidebar-link" onclick="showSection('myReservations')" id="nav-myReservations">
+            <i class="fas fa-calendar-check"></i><span>My Reservations</span>
+        </a>
+        <a href="#" class="sidebar-link d-none" onclick="showSection('allReservations')" id="nav-allReservations">
+            <i class="fas fa-list"></i><span>All Reservations</span>
+        </a>
+        <a href="#" class="sidebar-link" onclick="showSection('searchReservation')" id="nav-searchReservation">
+            <i class="fas fa-search"></i><span>Search Reservation</span>
+        </a>
+        <a href="#" class="sidebar-link d-none" onclick="showSection('rooms')" id="nav-rooms">
+            <i class="fas fa-door-open"></i><span>Rooms</span>
+        </a>
+        <a href="#" class="sidebar-link d-none" onclick="showSection('userManagement')" id="nav-userManagement">
+            <i class="fas fa-users-cog"></i><span>Users</span>
+        </a>
+        <a href="#" class="sidebar-link" onclick="showSection('help')" id="nav-help">
+            <i class="fas fa-question-circle"></i><span>Help</span>
+        </a>
+        <a href="#" class="sidebar-link text-danger" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+        </a>
+    </nav>
+</div>
+
+<!-- MODALS -->
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-sign-in-alt me-2"></i>Login to Your Account</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="loginError" class="alert alert-danger d-none"></div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" class="form-control" id="loginUsername" placeholder="Enter username" autofocus>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" id="loginPassword" placeholder="Enter password" onkeypress="if(event.key==='Enter')login()">
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('loginPassword')"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="p-2 bg-light rounded mb-3 small text-muted">
+                    <strong>Demo Credentials:</strong><br>
+                    Admin: admin / Admin@123<br>
+                    Staff: staff01 / Staff@123
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary px-4" onclick="login()" id="loginBtn">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal fade" id="registerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Create Account</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="registerMsg" class="alert d-none"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="regUsername" placeholder="min 3 chars">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="regFullName" placeholder="Your full name">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="regEmail" placeholder="your@email.com">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="regPassword" placeholder="min 6 chars">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="regConfirmPassword" placeholder="repeat password">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-success px-4" onclick="register()"><i class="fas fa-user-plus me-2"></i>Register</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title"><i class="fas fa-key me-2"></i>Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="changePwMsg" class="alert d-none"></div>
+                <div class="mb-3">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" class="form-control" id="oldPassword">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">New Password (min 6 chars)</label>
+                    <input type="password" class="form-control" id="newPassword">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" class="form-control" id="confirmNewPassword">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-warning" onclick="changePassword()"><i class="fas fa-save me-2"></i>Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Room Modal -->
+<div class="modal fade" id="addRoomModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Add New Room</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="addRoomMsg" class="alert d-none"></div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Room Number</label>
+                    <input type="text" class="form-control" id="newRoomNumber" placeholder="e.g., 105" style="text-transform:uppercase">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Room Type</label>
+                    <select class="form-select" id="newRoomType">
+                        <option value="STANDARD">Standard - LKR 8,500/night</option>
+                        <option value="DELUXE">Deluxe - LKR 15,000/night</option>
+                        <option value="OCEAN_VIEW">Ocean View - LKR 20,000/night</option>
+                        <option value="SUITE">Suite - LKR 25,000/night</option>
+                        <option value="FAMILY">Family - LKR 18,000/night</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" onclick="addRoom()"><i class="fas fa-plus me-2"></i>Add Room</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Add New User</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="addUserMsg" class="alert d-none"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" id="nu_username">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="nu_fullName">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="nu_email">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="nu_password">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" id="nu_role">
+                            <option value="GUEST">Guest</option>
+                            <option value="STAFF">Staff</option>
+                            <option value="ADMIN">Admin</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" onclick="addUser()">Create User</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reservation Detail Modal -->
+<div class="modal fade" id="reservationDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-receipt me-2"></i>Reservation Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" id="reservationDetailBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button class="btn btn-success" id="printBillBtn"><i class="fas fa-print me-2"></i>Print Bill</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div id="toast" class="toast align-items-center text-white border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-3 mt-5">
+    <p class="mb-0 small"><i class="fas fa-umbrella-beach me-2"></i>Ocean View Resort &copy; 2024 | Galle, Sri Lanka | All Rights Reserved</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
